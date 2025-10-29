@@ -51,7 +51,16 @@ class GeminiVisionService:
 
 Command: "{command}"{context_str}
 
-Generate a complete automation plan following this JSON structure:
+Generate a complete automation plan following this EXACT JSON structure.
+
+CRITICAL REQUIREMENTS:
+1. Use ONLY these action types: "click", "type", "swipe", "open_app", "wait", "verify", "scroll", "back", "home"
+2. Use ONLY these finding methods: "text_exact", "text_partial", "resource_id", "content_desc", "ocr", "ai_vision", "coordinate"
+3. Each finding_strategy MUST have "value" field (even coordinate uses "x,y" format)
+4. Include 5+ finding_strategies per step
+5. verification.method MUST be: "screenshot", "ui_hierarchy", "ai_vision", "ocr", or "element_presence"
+
+EXAMPLE OUTPUT (follow this structure exactly):
 {{
     "confidence": 0.95,
     "estimated_duration_seconds": 15,
@@ -70,8 +79,12 @@ Generate a complete automation plan following this JSON structure:
             "action": "open_app",
             "target": "WhatsApp",
             "description": "Open WhatsApp application",
+            "value": null,
             "timeout_ms": 5000,
             "smart_delay_ms": 2000,
+            "enable_visual_grounding": true,
+            "screenshot_required": true,
+            "ui_hierarchy_required": true,
             "finding_strategies": [
                 {{
                     "method": "text_exact",
@@ -81,27 +94,51 @@ Generate a complete automation plan following this JSON structure:
                 }},
                 {{
                     "method": "resource_id",
-                    "value": "com.whatsapp:id/app_icon",
+                    "value": "com.whatsapp:id/launcher",
                     "priority": 2,
                     "confidence_threshold": 0.90
+                }},
+                {{
+                    "method": "content_desc",
+                    "value": "WhatsApp",
+                    "priority": 3,
+                    "confidence_threshold": 0.90
+                }},
+                {{
+                    "method": "ai_vision",
+                    "value": "green WhatsApp icon",
+                    "priority": 4,
+                    "confidence_threshold": 0.85
+                }},
+                {{
+                    "method": "ocr",
+                    "value": "WhatsApp",
+                    "priority": 5,
+                    "confidence_threshold": 0.75
+                }},
+                {{
+                    "method": "coordinate",
+                    "value": "100,200",
+                    "priority": 6,
+                    "confidence_threshold": 0.70
                 }}
-            ]
+            ],
+            "retry": {{
+                "max_attempts": 3,
+                "delay_ms": 1000,
+                "backoff_multiplier": 1.5
+            }},
+            "verification": {{
+                "method": "ai_vision",
+                "expected": "WhatsApp home screen visible",
+                "confidence_threshold": 0.85
+            }}
         }}
     ],
-    "rollback_plan": "Press back button 3 times to exit"
+    "rollback_plan": "Press back button to exit"
 }}
 
-IMPORTANT RULES:
-1. Provide 5+ finding strategies per step (text_exact, text_partial, resource_id, content_desc, ocr, ai_vision, coordinate)
-2. Order strategies by reliability (priority 1 = most reliable)
-3. Include adaptive timing based on action complexity
-4. Add verification steps for critical actions
-5. Include comprehensive retry configurations
-6. Make steps granular and independently testable
-7. Consider device state (battery, network, memory)
-8. Add rollback plans for error recovery
-
-Return ONLY valid JSON, no markdown formatting."""
+Now generate the plan for the command above. Return ONLY the JSON object, no markdown formatting."""
 
             # Send message
             user_message = UserMessage(text=prompt)
