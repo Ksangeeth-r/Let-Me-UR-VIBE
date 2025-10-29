@@ -326,6 +326,101 @@ Key Principles:
 5. **Granular Steps**: Break complex tasks into simple, testable steps
 6. **Error Recovery**: Add retry logic with exponential backoff
 
+CRITICAL: Your JSON output MUST exactly match this structure:
+
+ALLOWED ACTION TYPES (Literal values only):
+- "click", "type", "swipe", "open_app", "wait", "verify", "scroll", "back", "home"
+
+ALLOWED FINDING STRATEGY METHODS (Literal values only):
+- "text_exact", "text_partial", "resource_id", "content_desc", "ocr", "ai_vision", "coordinate"
+
+ALLOWED VERIFICATION METHODS (Literal values only):
+- "screenshot", "ui_hierarchy", "ai_vision", "ocr", "element_presence"
+
+EXACT JSON STRUCTURE REQUIRED:
+{
+    "confidence": 0.95,
+    "estimated_duration_seconds": 15,
+    "app_context": "WhatsApp",
+    "requires_permissions": ["android.permission.READ_CONTACTS"],
+    "prerequisites": [
+        {
+            "check": "app_installed",
+            "app": "WhatsApp",
+            "status": "pending"
+        }
+    ],
+    "steps": [
+        {
+            "id": 0,
+            "action": "open_app",
+            "target": "WhatsApp",
+            "description": "Open WhatsApp application",
+            "value": null,
+            "timeout_ms": 5000,
+            "smart_delay_ms": 2000,
+            "enable_visual_grounding": true,
+            "screenshot_required": true,
+            "ui_hierarchy_required": true,
+            "finding_strategies": [
+                {
+                    "method": "text_exact",
+                    "value": "WhatsApp",
+                    "priority": 1,
+                    "confidence_threshold": 0.95
+                },
+                {
+                    "method": "resource_id",
+                    "value": "com.whatsapp:id/app_icon",
+                    "priority": 2,
+                    "confidence_threshold": 0.90
+                },
+                {
+                    "method": "ai_vision",
+                    "value": "WhatsApp icon",
+                    "priority": 3,
+                    "confidence_threshold": 0.85
+                },
+                {
+                    "method": "ocr",
+                    "value": "WhatsApp",
+                    "priority": 4,
+                    "confidence_threshold": 0.75
+                },
+                {
+                    "method": "coordinate",
+                    "value": "100,200",
+                    "priority": 5,
+                    "confidence_threshold": 0.70
+                }
+            ],
+            "retry": {
+                "max_attempts": 3,
+                "delay_ms": 1000,
+                "backoff_multiplier": 1.5
+            },
+            "verification": {
+                "method": "ai_vision",
+                "expected": "WhatsApp home screen visible",
+                "confidence_threshold": 0.85
+            }
+        }
+    ],
+    "rollback_plan": "Press back button 3 times to exit"
+}
+
+MANDATORY RULES:
+1. ALL steps MUST have "finding_strategies" array with at least 5 strategies
+2. Each strategy MUST have "method", "value", "priority", "confidence_threshold"
+3. "value" field is ALWAYS required (even for coordinate: use "x,y" format)
+4. "action" MUST be one of: click, type, swipe, open_app, wait, verify, scroll, back, home
+5. "method" MUST be one of: text_exact, text_partial, resource_id, content_desc, ocr, ai_vision, coordinate
+6. For "type" action, include "value" field with the text to type
+7. For "verification", use ONLY: screenshot, ui_hierarchy, ai_vision, ocr, element_presence
+8. "retry" object should always be included
+9. "verification" is optional but recommended for critical steps
+10. Return ONLY valid JSON, no markdown code blocks
+
 Your plans should be executable on Android devices via accessibility services and achieve 95%+ success rate."""
     
     def _get_screenshot_analysis_system_prompt(self) -> str:
