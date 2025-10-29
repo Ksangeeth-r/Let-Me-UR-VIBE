@@ -330,14 +330,11 @@ test_plan:
   current_focus:
     - "Gemini Vision AI Integration"
     - "Automation Plan Generation API"
-    - "Screenshot Analysis API"
-    - "MacroDroid Webhook Integration"
-    - "Autopilot Dashboard Component"
-    - "Plan Generation UI"
-    - "Execution Progress Visualization"
-  stuck_tasks: []
-  test_all: true
-  test_priority: "high_first"
+  stuck_tasks:
+    - "Gemini Vision AI Integration"
+    - "Automation Plan Generation API"
+  test_all: false
+  test_priority: "stuck_first"
 
 agent_communication:
   - agent: "main"
@@ -364,3 +361,28 @@ agent_communication:
       - MongoDB for data persistence
       
       Ready for backend testing. All endpoints need verification.
+  - agent: "testing"
+    message: |
+      BACKEND TESTING COMPLETE - CRITICAL ISSUES FOUND
+      
+      ✅ WORKING ENDPOINTS (12/15 tests passed):
+      - Health checks (/api/, /api/health) - Perfect
+      - Screenshot Analysis - Gemini Vision working correctly
+      - Task History (GET/POST) - MongoDB integration working
+      - MacroDroid Webhook - All payload types handled correctly
+      - WebSocket Real-time Updates - Connection established successfully
+      - Performance Metrics & Learning Patterns - Empty arrays as expected
+      
+      ❌ CRITICAL FAILURES (3/15 tests failed):
+      - Plan Generation API - ALL TESTS FAILED
+      - Root Cause: Gemini AI generates invalid JSON structure that doesn't match Pydantic models
+      
+      SPECIFIC ISSUES TO FIX:
+      1. Invalid action types: AI generates 'set_text', 'verify_app_opened', 'take_screenshot' but models only allow 'click', 'type', 'swipe', 'open_app', 'wait', 'verify', 'scroll', 'back', 'home'
+      2. Missing required fields: coordinate finding strategies missing 'value' field
+      3. Invalid verification structure: missing required 'method' and 'expected' fields
+      4. Invalid finding strategy methods: AI uses 'accessibility_service', 'internal_api' but models only allow 'text_exact', 'text_partial', 'resource_id', 'content_desc', 'ocr', 'ai_vision', 'coordinate'
+      
+      SUCCESS RATE: 80% (12/15 tests passed)
+      
+      URGENT: Fix AI service prompts to match exact Pydantic model structure before frontend testing.
